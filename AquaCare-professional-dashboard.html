@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071522">
+<title>AquaCare | Mission H2O Water Intelligence</title>
+<style>
+:root{
+ --bg:#071522;--sidebar:#081a2a;--panel:#0d2235;--panel2:#102a40;--line:rgba(142,205,229,.13);
+ --text:#e9f7ff;--muted:#8caabd;--cyan:#39d9f2;--blue:#278fe0;--green:#2ed6a0;
+ --amber:#ffbf5c;--red:#ff657e;--shadow:0 18px 48px rgba(0,0,0,.24)
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 75% 0%,rgba(0,173,219,.10),transparent 35%),var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,select{font:inherit}
+.app{min-height:100vh;display:flex}
+.sidebar{width:248px;flex:0 0 248px;position:sticky;top:0;height:100vh;padding:24px 15px;background:rgba(6,22,36,.94);border-right:1px solid var(--line);backdrop-filter:blur(20px);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}.brand-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:23px;background:linear-gradient(145deg,#22c9e8,#1764b7);box-shadow:0 8px 25px #12bfe633}.brand strong{font-size:21px;letter-spacing:-.6px}.brand strong span{color:var(--cyan)}
+.nav-heading{font-size:10px;letter-spacing:1.6px;color:#66869c;font-weight:800;padding:0 12px 10px;text-transform:uppercase}
+nav{display:grid;gap:6px}nav a{color:#91adbf;text-decoration:none;font-size:13px;font-weight:650;padding:12px 13px;border-radius:11px;border:1px solid transparent;display:flex;align-items:center;gap:12px;transition:.22s}nav a:hover,nav a.active{color:#effcff;background:linear-gradient(90deg,#1bbbd51f,#1bbbd508);border-color:#39d9f222}nav a.active{box-shadow:inset 3px 0 var(--cyan)}.nav-ico{width:19px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto;padding:12px}.system-card{padding:14px;border:1px solid var(--line);border-radius:14px;background:#10273a}.system-card b{font-size:12px;display:block;margin-bottom:7px}.system-card small{color:var(--muted);font-size:11px;line-height:1.6}.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:7px;box-shadow:0 0 11px var(--green)}
+.content{min-width:0;flex:1}.topbar{min-height:94px;padding:20px clamp(18px,3vw,42px);display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid var(--line);background:#0a2033bd;backdrop-filter:blur(16px)}
+.topbar h1{font-size:25px;letter-spacing:-.7px;margin:0 0 5px}.topbar p{font-size:12px;color:var(--muted);margin:0}.top-actions{display:flex;align-items:center;gap:10px}.connection{padding:9px 13px;border:1px solid #2ed6a044;border-radius:30px;color:#78edc5;background:#2ed6a014;font-size:11px;font-weight:750;white-space:nowrap}.connection.off{color:#ff91a2;background:#ff657e12;border-color:#ff657e44}
+.icon-btn{width:37px;height:37px;border-radius:11px;border:1px solid var(--line);background:#112b40;color:#bfefff;cursor:pointer}.wrap{max-width:1600px;margin:auto;padding:26px clamp(16px,3vw,42px) 34px;display:grid;gap:20px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px}.section-head h2{font-size:15px;margin:0}.section-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.metrics{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:13px}
+.metric,.panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#122d43d9,#0b2032ed);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.metric{padding:17px 17px 16px;min-height:135px;transition:.25s;cursor:default}.metric:hover{transform:translateY(-3px);border-color:#39d9f255}.metric:after{content:"";position:absolute;width:110px;height:110px;right:-55px;top:-60px;border-radius:50%;background:#39d9f20d}
+.metric-top{display:flex;justify-content:space-between;align-items:center;color:#a2bdce;font-size:11px;font-weight:700}.metric-icon{width:29px;height:29px;border-radius:9px;background:#39d9f215;color:var(--cyan);display:grid;place-items:center;font-size:15px}
+.metric-value{font-size:27px;font-weight:850;letter-spacing:-1px;margin:12px 0 5px}.metric-note{font-size:10px;color:#7f9caf}.cyan{color:var(--cyan)}.green{color:var(--green)}.amber{color:var(--amber)}.red{color:var(--red)}
+.panel{padding:19px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel-head h2{font-size:14px;margin:0}.panel-head small{color:var(--muted);font-size:10px}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,1fr);gap:17px}.lower-grid{display:grid;grid-template-columns:1.1fr .9fr 1.2fr;gap:17px}
+.chart-wrap{height:260px;position:relative}canvas{width:100%;height:100%;display:block}.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:10px;margin-top:10px}.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.range-tabs{display:flex;gap:5px}.range-tabs button{border:1px solid var(--line);border-radius:7px;background:#102a40;color:#91adbf;font-size:10px;padding:6px 9px;cursor:pointer}.range-tabs button.active{background:#1b9fca2b;color:var(--cyan);border-color:#39d9f244}
+.map-box{height:260px;border-radius:12px;position:relative;overflow:hidden;background:linear-gradient(145deg,#102d40,#0a1d30);border:1px solid #8ccbe51a}
+.map-grid{position:absolute;inset:0;opacity:.36;background-image:linear-gradient(32deg,transparent 47%,#2b6a7c 48%,#2b6a7c 49%,transparent 50%),linear-gradient(112deg,transparent 46%,#2b6a7c 47%,#2b6a7c 48%,transparent 49%),linear-gradient(#20485a33 1px,transparent 1px),linear-gradient(90deg,#20485a33 1px,transparent 1px);background-size:100% 100%,100% 100%,34px 34px,34px 34px}
+.map-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:25px}.map-center div{max-width:230px}.map-center strong{font-size:12px;display:block;margin:8px 0}.map-center p{font-size:10px;color:#8eabba;line-height:1.6;margin:0}.map-pin{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 0 5px #39d9f222,0 0 16px var(--cyan)}.pin1{top:25%;left:22%}.pin2{top:67%;left:72%}.pin3{top:42%;left:82%}
+.stat-list{display:grid;gap:13px}.bar-row{display:grid;grid-template-columns:85px 1fr 26px;gap:9px;align-items:center;font-size:10px;color:#a7c0d0}.bar-track{height:7px;border-radius:20px;background:#203b50;overflow:hidden}.bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#147bb7,#3bd8f2)}
+.donut-area{display:flex;align-items:center;justify-content:center;gap:20px;min-height:185px}.donut{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;position:relative;background:conic-gradient(var(--red) 0 25%,var(--amber) 25% 55%,var(--green) 55% 100%)}.donut:before{content:"";position:absolute;inset:13px;border-radius:50%;background:#10283c}.donut strong{position:relative;font-size:23px}.donut small{display:block;font-size:9px;color:var(--muted);text-align:center;font-weight:500}.donut-key{display:grid;gap:12px;font-size:10px;color:#a9c1d0}.key-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px}
+.alert-list{display:grid;gap:8px;max-height:185px;overflow:auto}.alert-item{display:flex;gap:10px;padding:10px;border-bottom:1px solid var(--line);font-size:11px}.alert-symbol{font-size:15px}.alert-item b{display:block;margin-bottom:4px}.alert-item small{color:var(--muted);font-size:9px}
+.report-grid{display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.5fr);gap:17px}.form-grid{display:grid;gap:11px}.form-grid label{font-size:10px;color:#9bb5c7;font-weight:700}.form-grid input,.form-grid select{width:100%;margin-top:6px;padding:11px 12px;border-radius:9px;border:1px solid #8ec5df2b;background:#091b2b;color:var(--text);outline:none;font-size:11px}.form-grid input:focus,.form-grid select:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #39d9f214}.primary{border:0;border-radius:9px;padding:11px 14px;background:linear-gradient(100deg,#087eae,#26cce6);color:#041a27;font-weight:800;font-size:11px;cursor:pointer}.primary:hover{filter:brightness(1.1)}
+.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:620px;font-size:10px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line)}th{font-size:9px;color:#7795a9;text-transform:uppercase;letter-spacing:.8px}td{color:#c3d7e4}.status{border-radius:20px;padding:5px 8px;font-size:9px;font-weight:800}.status.Open{background:#ff657e1c;color:#ff91a2}.status.InProgress{background:#ffbf5c1c;color:#ffd080}.status.Closed{background:#2ed6a01c;color:#76edc1}.table-action{width:auto;padding:6px 8px;margin:1px 2px;font-size:9px}
+.empty{color:var(--muted);font-style:italic}.toast-area{position:fixed;right:20px;bottom:20px;z-index:30;display:grid;gap:8px}.toast{padding:12px 15px;border:1px solid #39d9f244;border-radius:11px;background:#102d43ed;color:#e6fbff;box-shadow:var(--shadow);font-size:11px;animation:pop .3s ease}
+.modal-bg{display:none;position:fixed;inset:0;z-index:40;background:#020b14b8;backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}.modal-bg.show{display:flex}.modal{width:min(420px,100%);padding:23px;border-radius:18px;border:1px solid #39d9f255;background:linear-gradient(145deg,#173b53,#0b2033);box-shadow:0 25px 90px #0009;animation:pop .35s ease}.modal h3{margin:0 0 8px}.modal p{font-size:12px;color:#9cb7c9;line-height:1.6}.modal-close{float:right;border:0;background:#ffffff12;color:white;border-radius:8px;padding:5px 10px;cursor:pointer}
+.ripple{position:absolute;pointer-events:none;border-radius:50%;width:12px;height:12px;background:#7deeff44;border:1px solid #a6f6ff88;transform:translate(-50%,-50%) scale(0);animation:ripple .65s ease-out forwards}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(12);opacity:0}}@keyframes pop{0%{opacity:0;transform:translateY(12px) scale(.94)}70%{transform:translateY(-2px) scale(1.015)}100%{opacity:1;transform:none}}
+footer{text-align:center;color:#607e92;font-size:10px;padding:5px 10px 20px}
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(3,1fr)}.lower-grid{grid-template-columns:1fr 1fr}.lower-grid .panel:last-child{grid-column:1/-1}}
+@media(max-width:760px){.app{display:block}.sidebar{position:relative;width:100%;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 8px 12px}.side-bottom,.nav-heading{display:none}nav{display:flex;overflow:auto}nav a{white-space:nowrap;padding:9px 11px;font-size:11px}.topbar{min-height:80px;padding:15px}.topbar h1{font-size:20px}.topbar p{max-width:230px;line-height:1.4}.wrap{padding:18px 13px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.metric{padding:13px;min-height:120px}.metric-value{font-size:23px}.dashboard-grid,.lower-grid,.report-grid{grid-template-columns:1fr}.lower-grid .panel:last-child{grid-column:auto}.chart-wrap{height:220px}.panel{padding:15px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon">💧</div><strong>Aqua<span>Care</span></strong></div>
+ <div class="nav-heading">Water intelligence</div>
+ <nav>
+  <a class="active" href="#overview"><span class="nav-ico">▦</span>Overview</a>
+  <a href="#analytics"><span class="nav-ico">⌁</span>Analytics</a>
+  <a href="#coverage"><span class="nav-ico">◎</span>Monitoring map</a>
+  <a href="#alerts-panel"><span class="nav-ico">♧</span>Alarms & alerts</a>
+  <a href="#reports-area"><span class="nav-ico">☷</span>Sanitation reports</a>
+  <a href="#system"><span class="nav-ico">⚙</span>System status</a>
+ </nav>
+ <div class="side-bottom"><div class="system-card"><b><span class="pulse"></span>Mission H2O</b><small>SDG 6 · Clean Water and Sanitation<br>Early warnings for healthier communities.</small></div></div>
+</aside>
+<div class="content">
+<header class="topbar">
+ <div><h1>Water Intelligence Dashboard</h1><p>Monitor water quality, track trends and manage sanitation reports.</p></div>
+ <div class="top-actions"><span id="conn" class="connection">● Connecting…</span><button class="icon-btn" id="refresh-btn" title="Refresh dashboard">↻</button></div>
+</header>
+<main class="wrap">
+ <section id="overview">
+  <div class="section-head"><div><h2>Network overview</h2><p>Live readings and service overview</p></div><small id="last-updated" style="color:var(--muted);font-size:10px">Waiting for data…</small></div>
+  <div class="metrics" style="margin-top:13px">
+   <article class="metric"><div class="metric-top">CURRENT pH <span class="metric-icon">◉</span></div><div class="metric-value cyan" id="v-ph">--</div><div class="metric-note">Reference range: 6.5–8.5</div></article>
+   <article class="metric"><div class="metric-top">TURBIDITY <span class="metric-icon">〰</span></div><div class="metric-value" id="v-turb">--</div><div class="metric-note">NTU · Configured limit: ≤ 5</div></article>
+   <article class="metric"><div class="metric-top">WATER LEVEL <span class="metric-icon">▤</span></div><div class="metric-value green" id="v-level">--</div><div class="metric-note">Percentage · Low-level alert below 20%</div></article>
+   <article class="metric"><div class="metric-top">OPEN REPORTS <span class="metric-icon">☷</span></div><div class="metric-value amber" id="v-reports">--</div><div class="metric-note" id="v-resolve">Open / total reports</div></article>
+   <article class="metric"><div class="metric-top">ACTIVE ALERTS <span class="metric-icon">⚑</span></div><div class="metric-value red" id="v-alerts">--</div><div class="metric-note">Alerts returned by monitoring API</div></article>
+  </div>
+ </section>
+ <section class="dashboard-grid" id="analytics">
+  <article class="panel">
+   <div class="panel-head"><div><h2>Water quality · Live trend</h2><small>Latest sensor history returned by AquaCare API</small></div><div class="range-tabs"><button class="active" type="button">Live</button><button type="button" id="reload-chart">Refresh</button></div></div>
+   <div class="chart-wrap"><canvas id="chart" width="900" height="300"></canvas></div>
+   <div class="legend"><span><i style="background:#39d9f2"></i>pH</span><span><i style="background:#ffbf5c"></i>Turbidity</span><span><i style="background:#2ed6a0"></i>Water level ÷ 10</span></div>
+  </article>
+  <article class="panel" id="coverage">
+   <div class="panel-head"><div><h2>Monitoring coverage</h2><small>Sensor location overview</small></div><span class="metric-icon">⌖</span></div>
+   <div class="map-box"><div class="map-grid"></div><span class="map-pin pin1"></span><span class="map-pin pin2"></span><span class="map-pin pin3"></span><div class="map-center"><div><span style="font-size:25px">⌖</span><strong>Connect location data</strong><p>Sensor coordinates are not currently provided by the backend. Add location fields to display real monitoring points here.</p></div></div></div>
+   <div class="legend"><span><i style="background:var(--cyan)"></i>Map preview only</span><span>Real sensor pins require location data.</span></div>
+  </article>
+ </section>
+ <section class="lower-grid">
+  <article class="panel">
+   <div class="panel-head"><div><h2>Reports by issue</h2><small>Distribution from submitted reports</small></div></div>
+   <div class="stat-list" id="issue-bars"><div class="empty">Waiting for report data…</div></div>
+  </article>
+  <article class="panel" id="system">
+   <div class="panel-head"><div><h2>Report status</h2><small>Service request progress</small></div></div>
+   <div class="donut-area"><div class="donut" id="status-donut"><div><strong id="donut-total">0</strong><small>Reports</small></div></div><div class="donut-key"><span><i class="key-dot" style="background:var(--red)"></i>Open <b id="count-open">0</b></span><span><i class="key-dot" style="background:var(--amber)"></i>In progress <b id="count-progress">0</b></span><span><i class="key-dot" style="background:var(--green)"></i>Closed <b id="count-closed">0</b></span></div></div>
+   <small style="color:var(--muted);font-size:9px">Backend connection status: <b id="api-status">Checking…</b></small>
+  </article>
+  <article class="panel" id="alerts-panel">
+   <div class="panel-head"><div><h2>Latest alarms</h2><small>Most recent monitoring alerts</small></div><span class="metric-icon">⚑</span></div>
+   <div class="alert-list" id="alerts"><div class="empty">Loading alerts…</div></div>
+  </article>
+ </section>
+ <section class="report-grid" id="reports-area">
+  <article class="panel">
+   <div class="panel-head"><div><h2>Submit a sanitation report</h2><small>Send an issue for follow-up</small></div></div>
+   <form id="report-form" class="form-grid">
+    <label>Location<input id="r-location" placeholder="e.g. School toilet, Ward 3" required></label>
+    <label>Issue type<select id="r-issue"><option>Overflowing drain</option><option>Dirty / damaged toilet</option><option>Pipe leak</option><option>Contaminated water</option><option>Other</option></select></label>
+    <label>Reporter name <span style="font-weight:400">(optional)</span><input id="r-name" placeholder="Enter your name"></label>
+    <button class="primary" type="submit">＋ Submit report</button>
+   </form>
+  </article>
+  <article class="panel">
+   <div class="panel-head"><div><h2>Sanitation report register</h2><small>Track and update submitted issues</small></div><button class="icon-btn" id="reload-reports" title="Reload reports">↻</button></div>
+   <div class="table-scroll"><table><thead><tr><th>ID</th><th>Location</th><th>Issue</th><th>Reporter</th><th>Status</th><th>Action</th></tr></thead><tbody id="reports"><tr><td colspan="6" class="empty">Loading reports…</td></tr></tbody></table></div>
+  </article>
+ </section>
+</main>
+<footer>AquaCare · Mission H2O · SDG 6 | Sensor readings provide early warnings, not drinking-water safety certification.</footer>
+</div></div>
+<div class="toast-area" id="toast-area" aria-live="polite"></div>
+<div class="modal-bg" id="info-modal" role="dialog" aria-modal="true"><div class="modal"><button class="modal-close" id="close-modal">✕</button><h3 id="modal-title">AquaCare information</h3><p id="modal-text"></p></div></div>
+<script>
+const API="http://localhost:3000/api";
+const LIMITS={phMin:6.5,phMax:8.5,turbidityMax:5,levelMin:20};
+const $=id=>document.getElementById(id);
+let latestHistory=[],cachedReports=[],cachedAlerts=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function get(path){const r=await fetch(API+path);if(!r.ok)throw new Error("API "+r.status);return r.json()}
+function toast(message){const el=document.createElement("div");el.className="toast";el.textContent=message;$("toast-area").appendChild(el);setTimeout(()=>el.remove(),3200)}
+function setConnection(ok){$("conn").textContent=ok?"● Connected":"● Backend offline";$("conn").classList.toggle("off",!ok);$("api-status").textContent=ok?"Connected":"Offline"}
+function setMetric(id,value,good){$(id).textContent=value;$(id).classList.toggle("green",good===true);$(id).classList.toggle("red",good===false)}
+function drawChart(data){
+ const c=$("chart"),ctx=c.getContext("2d"),rect=c.getBoundingClientRect(),W=Math.max(320,Math.floor(rect.width*devicePixelRatio)),H=Math.floor(260*devicePixelRatio);
+ c.width=W;c.height=H;ctx.clearRect(0,0,W,H);const pad=34*devicePixelRatio;
+ ctx.font=`${10*devicePixelRatio}px Arial`;ctx.fillStyle="#7896aa";ctx.strokeStyle="rgba(145,190,210,.13)";ctx.lineWidth=1;
+ for(let i=0;i<=5;i++){let y=pad+(H-2*pad)*i/5;ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(W-8*devicePixelRatio,y);ctx.stroke();ctx.fillText(String(10-i*2),5*devicePixelRatio,y+3*devicePixelRatio)}
+ if(!Array.isArray(data)||data.length<2){ctx.fillStyle="#7896aa";ctx.fillText("Waiting for at least two sensor readings…",pad,H/2);return}
+ const lines=[["ph","#39d9f2"],["turbidity","#ffbf5c"],["levelScaled","#2ed6a0"]];
+ lines.forEach(([key,color])=>{ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2.2*devicePixelRatio;data.forEach((d,i)=>{let v=key==="levelScaled"?Number(d.level)/10:Number(d[key==="ph"?"ph":"turbidity"]);if(!Number.isFinite(v))v=0;let x=pad+(W-pad-10*devicePixelRatio)*i/(data.length-1),y=H-pad-(Math.max(0,Math.min(10,v))/10)*(H-2*pad);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()});
+}
+function renderAlerts(alerts){cachedAlerts=Array.isArray(alerts)?alerts:[];$("v-alerts").textContent=cachedAlerts.length;$("alerts").innerHTML=cachedAlerts.length?cachedAlerts.slice(0,8).map(a=>`<div class="alert-item"><span class="alert-symbol">${/warn|high|critical|danger/i.test(a.type+" "+a.message)?"⚠":"●"}</span><div><b>${esc(a.type||"Monitoring alert")}: ${esc(a.message||"")}</b><small>${a.time?new Date(a.time).toLocaleString():"Time unavailable"}</small></div></div>`).join(""):'<div class="empty">No alerts returned. All monitored readings may be within configured limits.</div>'}
+function renderReports(reports){cachedReports=Array.isArray(reports)?reports:[];$("reports").innerHTML=cachedReports.length?cachedReports.map(r=>`<tr><td>${esc(r.id)}</td><td>${esc(r.location)}</td><td>${esc(r.issue)}</td><td>${esc(r.reporter||"—")}</td><td><span class="status ${esc(String(r.status||"Open").replace(/\s/g,""))}">${esc(r.status||"Open")}</span></td><td>${r.status==="Open"?`<button class="primary table-action" onclick="setStatus(${Number(r.id)},'In Progress')">Start</button>`:""}${r.status!=="Closed"?`<button class="primary table-action" onclick="setStatus(${Number(r.id)},'Closed')">Close</button>`:"✔"}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">No reports yet.</td></tr>';
+ const count={Open:0,"In Progress":0,Closed:0},issues={};cachedReports.forEach(r=>{if(count[r.status]!==undefined)count[r.status]++;let k=r.issue||"Other";issues[k]=(issues[k]||0)+1});
+ $("count-open").textContent=count.Open;$("count-progress").textContent=count["In Progress"];$("count-closed").textContent=count.Closed;$("donut-total").textContent=cachedReports.length;
+ const total=cachedReports.length||1,open=count.Open/total*100,progress=count["In Progress"]/total*100;
+ $("status-donut").style.background=`conic-gradient(var(--red) 0 ${open}%,var(--amber) ${open}% ${open+progress}%,var(--green) ${open+progress}% 100%)`;
+ const entries=Object.entries(issues).sort((a,b)=>b[1]-a[1]).slice(0,5),max=Math.max(1,...entries.map(x=>x[1]));
+ $("issue-bars").innerHTML=entries.length?entries.map(([name,n])=>`<div class="bar-row"><span title="${esc(name)}">${esc(name.length>13?name.slice(0,12)+"…":name)}</span><div class="bar-track"><div class="bar-fill" style="width:${n/max*100}%"></div></div><b>${n}</b></div>`).join(""):'<div class="empty">Issue distribution will appear after reports are submitted.</div>';
+}
+async function refreshLive(){
+ try{
+  const [latest,history,alerts,stats]=await Promise.all([get("/readings/latest"),get("/readings?limit=30"),get("/alerts"),get("/stats")]);
+  setConnection(true);
+  if(latest){setMetric("v-ph",latest.ph,latest.ph>=LIMITS.phMin&&latest.ph<=LIMITS.phMax);setMetric("v-turb",latest.turbidity,latest.turbidity<=LIMITS.turbidityMax);$("v-level").textContent=latest.level+"%";$("v-level").classList.toggle("red",latest.level<LIMITS.levelMin);$("v-level").classList.toggle("green",latest.level>=LIMITS.levelMin)}
+  $("v-reports").textContent=stats.reportsOpen+" / "+stats.reportsTotal;$("v-resolve").textContent=`Open / total · average fix ${stats.avgResolutionHours} h`;
+  latestHistory=Array.isArray(history)?history:[];drawChart(latestHistory);renderAlerts(alerts);$("last-updated").textContent="Updated "+new Date().toLocaleTimeString();
+ }catch(e){setConnection(false);$("last-updated").textContent="Unable to retrieve live readings";console.error(e)}
+}
+async function loadReports(){try{renderReports(await get("/reports"))}catch(e){$("reports").innerHTML='<tr><td colspan="6" class="empty">Could not load reports. Check that the backend is running.</td></tr>';console.error(e)}}
+async function setStatus(id,status){try{const r=await fetch(`${API}/reports/${id}`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({status})});if(!r.ok)throw new Error("Update failed");await loadReports();await refreshLive();toast("Report status updated.")}catch(e){toast("Could not update report. Check backend connection.");console.error(e)}}
+$("report-form").addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch(API+"/reports",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({location:$("r-location").value,issue:$("r-issue").value,reporter:$("r-name").value})});if(!r.ok)throw new Error("Submit failed");e.target.reset();await loadReports();await refreshLive();toast("Sanitation report submitted.")}catch(err){toast("Report could not be submitted. Check backend connection.");console.error(err)}});
+function ripple(e){const target=e.target.closest("button,a");if(!target)return;const r=document.createElement("span"),b=target.getBoundingClientRect();r.className="ripple";r.style.left=(e.clientX-b.left)+"px";r.style.top=(e.clientY-b.top)+"px";target.style.position="relative";target.style.overflow="hidden";target.appendChild(r);setTimeout(()=>r.remove(),700)}
+document.addEventListener("click",ripple);
+document.querySelectorAll("nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll("nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
+$("refresh-btn").onclick=$("reload-chart").onclick=()=>{refreshLive();loadReports();toast("Dashboard refresh requested.")};
+$("reload-reports").onclick=()=>{loadReports();toast("Reloading report register.")};
+$("close-modal").onclick=()=>$("info-modal").classList.remove("show");
+$("info-modal").onclick=e=>{if(e.target.id==="info-modal")$("info-modal").classList.remove("show")};
+refreshLive();loadReports();setInterval(refreshLive,3000);setInterval(loadReports,5000);
+window.addEventListener("resize",()=>drawChart(latestHistory));
+</script>
+</body>
+</html>
